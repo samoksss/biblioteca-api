@@ -1,0 +1,63 @@
+digraph Arquitetura {
+  graph [rankdir=TB, fontname="Helvetica", fontsize=20, label="Diagrama de Pacotes / Arquitetura em Camadas (Clean Architecture)\nAs setas são dependências e apontam sempre para dentro (para o domínio).\n", labelloc=t, compound=true, nodesep=0.35, ranksep=0.7, pad=0.4, bgcolor="white"];
+  node  [shape=folder, style=filled, fontname="Helvetica", fontsize=11, fillcolor="white"];
+  edge  [fontname="Helvetica", fontsize=10, color="#333333", arrowhead=vee];
+
+  Cliente [shape=box, style="rounded,filled", fillcolor="#EEEEEE", label="Cliente HTTP\n(Postman, Swagger UI, front-end)"];
+
+  subgraph cluster_interfaces {
+    label="interfaces  (src/interfaces) — Controllers, Routes, Middlewares";
+    style="rounded,filled"; fillcolor="#FDECEA"; color="#C0392B"; fontname="Helvetica-Bold"; fontsize=13;
+    routes      [label="routes\nlivroRoutes · usuarioRoutes\nemprestimoRoutes"];
+    middlewares [label="middlewares\nvalidar (Zod) · errorHandler"];
+    validators  [label="validators\nschemas Zod"];
+    controllers [label="controllers\nLivro · Usuario · Emprestimo\n(GRASP Controller)"];
+  }
+
+  subgraph cluster_application {
+    label="application  (src/application) — Use Cases / Services";
+    style="rounded,filled"; fillcolor="#FFF6E0"; color="#C98A0B"; fontname="Helvetica-Bold"; fontsize=13;
+    uc_livros  [label="useCases/livros\nCriar · Listar · Buscar\nAtualizar · Remover"];
+    uc_usuarios [label="useCases/usuarios\nCriar · Listar · Buscar\nAtualizar · Remover"];
+    uc_emprestimos [label="useCases/emprestimos\nRealizarEmprestimo · DevolverLivro\nListar · Buscar"];
+  }
+
+  subgraph cluster_domain {
+    label="domain  (src/domain) — Entities (DDD), regras de negócio";
+    style="rounded,filled"; fillcolor="#E8F1FB"; color="#2F6DB5"; fontname="Helvetica-Bold"; fontsize=13;
+    entities   [label="entities\nLivro · Usuario · Emprestimo"];
+    services   [label="services\nPoliticaDeEmprestimo"];
+    strategies [label="strategies\n(GoF Strategy)"];
+    factories  [label="factories\n(GoF Factory Method)"];
+    repos_if   [label="repositories\n«interfaces» LivroRepository\nUsuarioRepository · EmprestimoRepository"];
+    errors     [label="errors\nValidation · NotFound\nConflict · BusinessRule"];
+  }
+
+  subgraph cluster_infra {
+    label="infrastructure  (src/infrastructure) — Repositories, banco de dados";
+    style="rounded,filled"; fillcolor="#E9F7EC"; color="#2E8B57"; fontname="Helvetica-Bold"; fontsize=13;
+    repos_impl [label="repositories\nSequelizeLivroRepository\nSequelizeUsuarioRepository\nSequelizeEmprestimoRepository"];
+    mappers    [label="mappers\nmodel ⇄ entidade"];
+    database   [label="database\nDatabase (GoF Singleton)\nmodels Sequelize"];
+  }
+
+  DB [shape=cylinder, style=filled, fillcolor="#DDDDDD", label="SQLite\n(database.sqlite)"];
+
+  container [shape=component, fillcolor="#F3F3F3", label="container.js\nComposition Root\n(injeção de dependências)"];
+  app [shape=component, fillcolor="#F3F3F3", label="app.js / server.js\nExpress · /api · /api-docs"];
+
+  Cliente -> app;
+  app -> routes;
+  routes -> middlewares;
+  middlewares -> validators;
+  routes -> controllers;
+  controllers -> uc_livros  [lhead=cluster_application];
+  uc_emprestimos -> services [lhead=cluster_domain];
+  uc_livros -> repos_if [style=invis];
+  repos_impl -> repos_if [style=dashed, arrowhead=empty, label=" implementa", ltail=cluster_infra, lhead=cluster_domain];
+  mappers -> entities [style=invis];
+  database -> DB;
+  container -> controllers [style=dotted, label=" monta"];
+  container -> uc_emprestimos [style=dotted];
+  container -> repos_impl [style=dotted];
+}

@@ -1,0 +1,103 @@
+digraph Classes {
+  graph [rankdir=TB, fontname="Helvetica", fontsize=20, label="Diagrama de Classes — Biblioteca Escolar API\n", labelloc=t, nodesep=0.5, ranksep=0.8, splines=true, bgcolor="white", pad=0.4];
+  node  [shape=plain, fontname="Helvetica", fontsize=11];
+  edge  [fontname="Helvetica", fontsize=10, color="#444444"];
+
+  // ---------- Entidades ----------
+  Livro [label=<
+  <table border="0" cellborder="1" cellspacing="0" cellpadding="5" bgcolor="#E8F1FB">
+    <tr><td bgcolor="#2F6DB5"><font color="white"><b>Livro</b></font><br/><font color="white" point-size="9">«entity»</font></td></tr>
+    <tr><td align="left" balign="left">- id: number<br/>- titulo: string<br/>- autor: string<br/>- isbn: string<br/>- categoria: string<br/>- exemplaresDisponiveis: number</td></tr>
+    <tr><td align="left" balign="left">+ temExemplarDisponivel(): boolean<br/>+ retirarExemplar(): void<br/>+ devolverExemplar(): void<br/>+ atualizar(dados): void</td></tr>
+  </table>>];
+
+  Usuario [label=<
+  <table border="0" cellborder="1" cellspacing="0" cellpadding="5" bgcolor="#E8F1FB">
+    <tr><td bgcolor="#2F6DB5"><font color="white"><b>Usuario</b></font><br/><font color="white" point-size="9">«entity»</font></td></tr>
+    <tr><td align="left" balign="left">- id: number<br/>- nome: string<br/>- matricula: string<br/>- email: string<br/>- tipo: TipoUsuario</td></tr>
+    <tr><td align="left" balign="left">+ ehProfessor(): boolean<br/>+ atualizar(dados): void</td></tr>
+  </table>>];
+
+  Emprestimo [label=<
+  <table border="0" cellborder="1" cellspacing="0" cellpadding="5" bgcolor="#E8F1FB">
+    <tr><td bgcolor="#2F6DB5"><font color="white"><b>Emprestimo</b></font><br/><font color="white" point-size="9">«entity»</font></td></tr>
+    <tr><td align="left" balign="left">- id: number<br/>- livroId: number<br/>- usuarioId: number<br/>- dataEmprestimo: Date<br/>- dataDevolucaoPrevista: Date<br/>- dataDevolucao: Date | null<br/>- status: StatusEmprestimo</td></tr>
+    <tr><td align="left" balign="left">+ estaEmAberto(): boolean<br/>+ estaAtrasado(hoje): boolean<br/>+ diasDeAtraso(hoje): number<br/>+ atualizarStatus(hoje): boolean<br/>+ registrarDevolucao(hoje): void</td></tr>
+  </table>>];
+
+  TipoUsuario [label=<
+  <table border="0" cellborder="1" cellspacing="0" cellpadding="5" bgcolor="#F3F3F3">
+    <tr><td><b>TipoUsuario</b><br/><font point-size="9">«enumeration»</font></td></tr>
+    <tr><td align="left" balign="left">ALUNO<br/>PROFESSOR</td></tr>
+  </table>>];
+
+  StatusEmprestimo [label=<
+  <table border="0" cellborder="1" cellspacing="0" cellpadding="5" bgcolor="#F3F3F3">
+    <tr><td><b>StatusEmprestimo</b><br/><font point-size="9">«enumeration»</font></td></tr>
+    <tr><td align="left" balign="left">ATIVO<br/>ATRASADO<br/>DEVOLVIDO</td></tr>
+  </table>>];
+
+  // ---------- Serviço de domínio ----------
+  Politica [label=<
+  <table border="0" cellborder="1" cellspacing="0" cellpadding="5" bgcolor="#FFF6E0">
+    <tr><td bgcolor="#C98A0B"><font color="white"><b>PoliticaDeEmprestimo</b></font><br/><font color="white" point-size="9">«domain service»</font></td></tr>
+    <tr><td align="left" balign="left">- limiteSimultaneos: number = 3</td></tr>
+    <tr><td align="left" balign="left">+ verificar(usuario, livro,<br/>   emprestimosEmAberto, hoje): void</td></tr>
+  </table>>];
+
+  // ---------- Strategy ----------
+  Strategy [label=<
+  <table border="0" cellborder="1" cellspacing="0" cellpadding="5" bgcolor="#E9F7EC">
+    <tr><td bgcolor="#2E8B57"><font color="white"><i><b>PrazoDevolucaoStrategy</b></i></font><br/><font color="white" point-size="9">«abstract» · GoF Strategy</font></td></tr>
+    <tr><td align="left" balign="left">+ diasDePrazo: number {abstract}<br/>+ calcularDataDevolucao(data): Date</td></tr>
+  </table>>];
+  PrazoAluno [label=<
+  <table border="0" cellborder="1" cellspacing="0" cellpadding="5" bgcolor="#E9F7EC">
+    <tr><td><b>PrazoAlunoStrategy</b></td></tr>
+    <tr><td align="left">diasDePrazo = 7</td></tr>
+  </table>>];
+  PrazoProfessor [label=<
+  <table border="0" cellborder="1" cellspacing="0" cellpadding="5" bgcolor="#E9F7EC">
+    <tr><td><b>PrazoProfessorStrategy</b></td></tr>
+    <tr><td align="left">diasDePrazo = 15</td></tr>
+  </table>>];
+
+  // ---------- Factory Method ----------
+  Factory [label=<
+  <table border="0" cellborder="1" cellspacing="0" cellpadding="5" bgcolor="#F1E9FA">
+    <tr><td bgcolor="#7B4BB3"><font color="white"><i><b>EmprestimoFactory</b></i></font><br/><font color="white" point-size="9">«abstract» · GoF Factory Method</font></td></tr>
+    <tr><td align="left" balign="left">+ criar(livro, usuario, data): Emprestimo<br/># criarPoliticaDePrazo(): PrazoDevolucaoStrategy</td></tr>
+  </table>>];
+  FactoryAluno [label=<
+  <table border="0" cellborder="1" cellspacing="0" cellpadding="5" bgcolor="#F1E9FA">
+    <tr><td><b>EmprestimoAlunoFactory</b></td></tr>
+    <tr><td align="left"># criarPoliticaDePrazo()</td></tr>
+  </table>>];
+  FactoryProfessor [label=<
+  <table border="0" cellborder="1" cellspacing="0" cellpadding="5" bgcolor="#F1E9FA">
+    <tr><td><b>EmprestimoProfessorFactory</b></td></tr>
+    <tr><td align="left"># criarPoliticaDePrazo()</td></tr>
+  </table>>];
+
+  // ---------- Relações do domínio ----------
+  Livro -> Emprestimo   [dir=both, arrowhead=none, arrowtail=none, taillabel="1", headlabel="0..*", label=" é emprestado em"];
+  Usuario -> Emprestimo [dir=both, arrowhead=none, arrowtail=none, taillabel="1", headlabel="0..*", label=" realiza"];
+  Usuario -> TipoUsuario       [style=dashed, arrowhead=vee];
+  Emprestimo -> StatusEmprestimo [style=dashed, arrowhead=vee];
+
+  // ---------- Herança ----------
+  PrazoAluno -> Strategy       [arrowhead=empty];
+  PrazoProfessor -> Strategy   [arrowhead=empty];
+  FactoryAluno -> Factory      [arrowhead=empty];
+  FactoryProfessor -> Factory  [arrowhead=empty];
+
+  // ---------- Dependências ----------
+  Factory -> Strategy   [style=dashed, arrowhead=vee, label=" usa"];
+  Factory -> Emprestimo [style=dashed, arrowhead=vee, label=" «create»"];
+  Politica -> Livro     [style=dashed, arrowhead=vee, label=" consulta"];
+  Politica -> Emprestimo [style=dashed, arrowhead=vee];
+  Politica -> Usuario   [style=dashed, arrowhead=vee];
+
+  { rank=same; Strategy; Factory; Politica; }
+  { rank=same; Livro; Usuario; }
+}
