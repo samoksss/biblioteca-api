@@ -1,0 +1,21 @@
+FAIL tests/unit/domain/PoliticaDeEmprestimo.test.js
+  ● Test suite failed to run
+
+    Cannot find module '../../../src/domain/services/PoliticaDeEmprestimo' from 'tests/unit/domain/PoliticaDeEmprestimo.test.js'
+
+       9 |  *  4. Usuário não pode pegar o mesmo livro duas vezes ao mesmo tempo.
+      10 |  */
+    > 11 | const { PoliticaDeEmprestimo } = require('../../../src/domain/services/PoliticaDeEmprestimo');
+         |                                  ^
+      12 | const { Livro } = require('../../../src/domain/entities/Livro');
+      13 | const { Usuario } = require('../../../src/domain/entities/Usuario');
+      14 | const { Emprestimo } = require('../../../src/domain/entities/Emprestimo');
+
+      at Resolver._throwModNotFoundError (node_modules/jest-resolve/build/index.js:1031:11)
+      at Object.require (tests/unit/domain/PoliticaDeEmprestimo.test.js:11:34)
+
+Test Suites: 1 failed, 1 total
+Tests:       0 total
+Snapshots:   0 total
+Time:        0.281 s
+Ran all test suites matching tests/unit/domain/PoliticaDeEmprestimo.test.js.

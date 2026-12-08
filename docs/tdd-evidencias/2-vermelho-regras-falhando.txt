@@ -1,0 +1,96 @@
+FAIL tests/unit/domain/PoliticaDeEmprestimo.test.js
+  ● PoliticaDeEmprestimo (desenvolvida com TDD) › bloqueia novo empréstimo se o usuário tem devolução atrasada
+
+    expect(received).toThrow(expected)
+
+    Expected message: "Usuário possui devolução atrasada e não pode fazer novos empréstimos."
+
+    Received function did not throw
+
+      65 |         hoje: HOJE,
+      66 |       }),
+    > 67 |     ).toThrow(new BusinessRuleError('Usuário possui devolução atrasada e não pode fazer novos empréstimos.'));
+         |       ^
+      68 |   });
+      69 |
+      70 |   it('bloqueia o 4º empréstimo simultâneo', () => {
+
+      at Object.toThrow (tests/unit/domain/PoliticaDeEmprestimo.test.js:67:7)
+
+  ● PoliticaDeEmprestimo (desenvolvida com TDD) › bloqueia o 4º empréstimo simultâneo
+
+    expect(received).toThrow(expected)
+
+    Expected pattern: /limite de 3 empréstimos/
+
+    Received function did not throw
+
+      78 |         hoje: HOJE,
+      79 |       }),
+    > 80 |     ).toThrow(/limite de 3 empréstimos/);
+         |       ^
+      81 |   });
+      82 |
+      83 |   it('permite o 3º empréstimo simultâneo (limite é inclusivo)', () => {
+
+      at Object.toThrow (tests/unit/domain/PoliticaDeEmprestimo.test.js:80:7)
+
+  ● PoliticaDeEmprestimo (desenvolvida com TDD) › bloqueia empréstimo de livro sem exemplares disponíveis
+
+    expect(received).toThrow(expected)
+
+    Expected pattern: /não tem exemplares disponíveis/
+
+    Received function did not throw
+
+      102 |         hoje: HOJE,
+      103 |       }),
+    > 104 |     ).toThrow(/não tem exemplares disponíveis/);
+          |       ^
+      105 |   });
+      106 |
+      107 |   it('bloqueia se o usuário já está com um exemplar do mesmo livro', () => {
+
+      at Object.toThrow (tests/unit/domain/PoliticaDeEmprestimo.test.js:104:7)
+
+  ● PoliticaDeEmprestimo (desenvolvida com TDD) › bloqueia se o usuário já está com um exemplar do mesmo livro
+
+    expect(received).toThrow(expected)
+
+    Expected pattern: /já está com um exemplar/
+
+    Received function did not throw
+
+      113 |         hoje: HOJE,
+      114 |       }),
+    > 115 |     ).toThrow(/já está com um exemplar/);
+          |       ^
+      116 |   });
+      117 |
+      118 |   it('a regra de atraso tem prioridade sobre a de limite', () => {
+
+      at Object.toThrow (tests/unit/domain/PoliticaDeEmprestimo.test.js:115:7)
+
+  ● PoliticaDeEmprestimo (desenvolvida com TDD) › a regra de atraso tem prioridade sobre a de limite
+
+    expect(received).toThrow(expected)
+
+    Expected pattern: /devolução atrasada/
+
+    Received function did not throw
+
+      125 |     expect(() =>
+      126 |       politica.verificar({ usuario, livro: novoLivro(), emprestimosEmAberto: emprestimos, hoje: HOJE }),
+    > 127 |     ).toThrow(/devolução atrasada/);
+          |       ^
+      128 |   });
+      129 | });
+      130 |
+
+      at Object.toThrow (tests/unit/domain/PoliticaDeEmprestimo.test.js:127:7)
+
+Test Suites: 1 failed, 1 total
+Tests:       5 failed, 2 passed, 7 total
+Snapshots:   0 total
+Time:        0.326 s
+Ran all test suites matching tests/unit/domain/PoliticaDeEmprestimo.test.js.
